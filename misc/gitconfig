@@ -1,10 +1,15 @@
 [core]
-	ignorecase = false
+  ignorecase = false
   editor = code --wait
+  longpaths = true
 [format]
   pretty = format:%Cred%h %Cblue%as %Cgreen%<(21,trunc)%an %Creset%s %Cred%d
 [fetch]
   prune = true
+[diff]
+	tool = vscode
+[difftool "vscode"]
+	cmd = code --diff $LOCAL $REMOTE
 [alias]
   aliases = "config --get-regexp alias" # Lists aliases
   slog = "log -n 10" # Short log
@@ -16,9 +21,13 @@
   trackall = "!git fetch -p; git branch -r | cut -d ' ' -f 3 | sed -e 's;origin/;;g' | sed -E '/HEAD/d' | while read i; do git branch --track \"$i\" \"origin/$i\" 2> /dev/null; done"
   branches = "!git fetch -p; git branch -vv"
   head = "branch --show-current" # Shows the current branch
+  rhead = "rev-parse --abbrev-ref --symbolic-full-name @{upstream}" # Shows the remote branch tracked by the current branch
   url = "!git remote -v | head -1 | sed -e 's/\t/ /g' | tr -s ' ' | cut -d ' ' -f 2" # Gets the URL of the (first) remote
   semtag = "!powershell.exe -Command git-semver.ps1" # Lists tags, parsed and sorted as semver FIXME: not platform agnostic
   bring = "merge --no-ff" # Merges with a forced merge commit
+  squash = "merge --squash" # Merges without commiting
   complog = "log --no-merges" # Lists commits, excluding merge commits
+  compmerges = "log --merges" # List commits, only merges
+  clog = "!if [ $2 = \"HEAD\" ]; then B=$(git head); fi; echo \"$1..$B:\"; git complog $1..$2; echo \"\n$B..$1:\"; git complog $2..$1"
   compdiff = "diff --stat" # Shows condensed diff
-  tmp = "!git branch -D tmp; git checkout -b tmp"
+  tmp = "!git branch -D tmp; git checkout -b tmp" # Quickly create a temp branch
