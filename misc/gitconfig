@@ -15,20 +15,20 @@
   slog = "log -n 10" # Short log
   root = "rev-parse --show-toplevel" # Root of the repo
   uncommit = "reset --soft HEAD~1" # Undoes last commit
-  uncommit-to = "!f() { git fetch -q && git reset --mixed $(git merge-base HEAD \"$1\"); }; f" # Undoes all commits from the merge-base between the current branch and the given ref
+  uncommit-to = "!f() { git fetch -q && git reset --mixed \"$(git merge-base HEAD \"$1\")\"; }; f" # Undoes all commits from the merge-base between the current branch and the given ref
   unstage = "reset HEAD" # Unstages all changes
-  snip = "!git branch -v | grep --fixed-strings '[gone]' | tr -s ' ' | cut -d ' ' -f 2 | xargs -r git branch -d" # Removes "gone" branches
-  fsnip = "!git branch -v | grep --fixed-strings '[gone]' | tr -s ' ' | cut -d ' ' -f 2 | xargs -r git branch -D" # Same as above, but forced
-  trackall = "!git fetch -p; git branch -r | cut -d ' ' -f 3 | sed -e 's;origin/;;g' | sed -E '/HEAD/d' | while read i; do git branch --track \"$i\" \"origin/$i\" 2> /dev/null; done"
-  branches = "!git fetch -p; git branch -vv"
+  snip = "!f() { git for-each-ref --format='%(upstream:track) %(refname:short)' refs/heads | grep '^[[]gone[]]' | cut -d ' ' -f 2 | xargs -r git branch -d; }; f" # Removes "gone" branches
+  fsnip = "!f() { git for-each-ref --format='%(upstream:track) %(refname:short)' refs/heads | grep '^[[]gone[]]' | cut -d ' ' -f 2 | xargs -r git branch -D; }; f" # Same as above, but forced
+  trackall = "!f() { git fetch -p && git for-each-ref --format='%(refname:short)' refs/remotes/origin | grep -v '^origin$' | grep -v '^origin/HEAD$' | while read -r r; do git branch --track \"${r#origin/}\" \"$r\" 2>/dev/null; done; }; f"
+  branches = "!f() { git fetch -p; git branch -vv; }; f" # List all branches, updated
   head = "branch --show-current" # Shows the current branch
   rhead = "rev-parse --abbrev-ref --symbolic-full-name @{upstream}" # Shows the remote branch tracked by the current branch
-  url = "!git remote -v | head -1 | sed -e 's/\t/ /g' | tr -s ' ' | cut -d ' ' -f 2" # Gets the URL of the (first) remote
+  url = "!f() { git remote get-url \"${1:-origin}\"; }; f" # Gets the URL of the (first) remote
   semtag = "!powershell.exe -Command git-semver.ps1" # Lists tags, parsed and sorted as semver FIXME: not platform agnostic
   bring = "merge --no-ff" # Merges with a forced merge commit
   squash = "merge --squash" # Merges without commiting
   complog = "log --no-merges" # Lists commits, excluding merge commits
   compmerges = "log --merges" # List commits, only merges
-  clog = "!f() { if [ $2 = \"HEAD\" ]; then B=$(git head); fi; echo \"$1..$B:\"; git complog $1..$2 && echo \"\n$B..$1:\"; git complog $2..$1; }; f"
+  clog = "!f() { b=$2; [ \"$b\" = HEAD ] && b=$(git head); echo \"$1..$b:\"; git --no-pager complog \"$1..$2\"; printf '\\n\\n%s..%s:\\n' \"$b\" \"$1\"; git --no-pager complog \"$2..$1\"; }; f"
   compdiff = "diff --stat" # Shows condensed diff
-  tmp = "!git branch -D tmp; git checkout -b tmp" # Quickly create a temp branch
+  tmp = "!f() { b=$(git head) || return; git checkout -b \"tmp/$b\" && git config \"branch.tmp/$b.remote\" . && git config \"branch.tmp/$b.merge\" \"refs/heads/gone/tmp/$b\"; }; f" # Quickly create a temp branch
