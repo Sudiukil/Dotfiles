@@ -15,6 +15,7 @@
   slog = "log -n 10" # Short log
   root = "rev-parse --show-toplevel" # Root of the repo
   uncommit = "reset --soft HEAD~1" # Undoes last commit
+  uncommit-to = "!f() { git fetch -q && git reset --mixed $(git merge-base HEAD \"$1\"); }; f" # Undoes all commits from the merge-base between the current branch and the given ref
   unstage = "reset HEAD" # Unstages all changes
   snip = "!git branch -v | grep --fixed-strings '[gone]' | tr -s ' ' | cut -d ' ' -f 2 | xargs -r git branch -d" # Removes "gone" branches
   fsnip = "!git branch -v | grep --fixed-strings '[gone]' | tr -s ' ' | cut -d ' ' -f 2 | xargs -r git branch -D" # Same as above, but forced
@@ -28,7 +29,6 @@
   squash = "merge --squash" # Merges without commiting
   complog = "log --no-merges" # Lists commits, excluding merge commits
   compmerges = "log --merges" # List commits, only merges
-  clog = "!f() { if [ $2 = \"HEAD\" ]; then B=$(git head); fi; echo \"$1..$B:\"; git complog $1..$2; echo \"\n$B..$1:\"; git complog $2..$1; }; f"
+  clog = "!f() { if [ $2 = \"HEAD\" ]; then B=$(git head); fi; echo \"$1..$B:\"; git complog $1..$2 && echo \"\n$B..$1:\"; git complog $2..$1; }; f"
   compdiff = "diff --stat" # Shows condensed diff
   tmp = "!git branch -D tmp; git checkout -b tmp" # Quickly create a temp branch
-  resetto = "!f() { git checkout \"$1\"; git pull; git checkout -; git reset --mixed \"$1\"; }; f" # Resets the current branch to the given commit/branch/tag
