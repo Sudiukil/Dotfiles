@@ -1,5 +1,5 @@
 [core]
-  ignorecase = false
+	ignorecase = false
   editor = code --wait
   longpaths = true
 [format]
@@ -28,6 +28,7 @@
   squash = "merge --squash" # Merges without commiting
   complog = "log --no-merges" # Lists commits, excluding merge commits
   compmerges = "log --merges" # List commits, only merges
-  clog = "!if [ $2 = \"HEAD\" ]; then B=$(git head); fi; echo \"$1..$B:\"; git complog $1..$2; echo \"\n$B..$1:\"; git complog $2..$1"
+  clog = "!f() { if [ $2 = \"HEAD\" ]; then B=$(git head); fi; echo \"$1..$B:\"; git complog $1..$2; echo \"\n$B..$1:\"; git complog $2..$1; }; f"
   compdiff = "diff --stat" # Shows condensed diff
   tmp = "!git branch -D tmp; git checkout -b tmp" # Quickly create a temp branch
+  resetto = "!f() { git checkout \"$1\"; git pull; git checkout -; git reset --mixed \"$1\"; }; f" # Resets the current branch to the given commit/branch/tag
